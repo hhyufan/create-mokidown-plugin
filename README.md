@@ -55,7 +55,7 @@ npx --yes github:hhyufan/create-mokidown-plugin build ./my-plugin ./releases
 [GitHub Releases](https://github.com/hhyufan/create-mokidown-plugin/releases) 提供脚手架、SDK 和 `SHA256SUMS`。可以通过 npm 直接运行指定版本的压缩包，只需 Node.js 和 npm。
 
 ```sh
-npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.0.1/create-mokidown-plugin-2.0.1.tgz
+npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.1.0/create-mokidown-plugin-2.1.0.tgz
 ```
 
 生成项目通过 GitHub Release 获取对应版本的 `@mokidown/sdk`。该包提供 `mokidown-plugin dev` 与 `mokidown-plugin build`，开发时无需全局安装，也不依赖脚手架的临时缓存。当前使用 GitHub 分发，命令中请保留 GitHub 地址。
