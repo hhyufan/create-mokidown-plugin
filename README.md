@@ -39,23 +39,30 @@ npm run dev
 | `-t reading` | 阅读助手 | 选区编辑、设置和可撤销的样式 |
 | `-t style` | Markdown 主题 | 纯 CSS |
 
-`-n "名称"` 指定显示名称。省略插件标识时会按目录名生成。使用 `--help` 查看选项。只有 TypeScript 项目提供 `npm run check`。
+`-n "名称"` 指定显示名称。省略插件标识时会按目录名生成。使用 `--help` 查看选项。所有模板都注册 `npm run check:ui`。`npm run check` 在 TypeScript 模板中还会检查类型。
 
 ## 已有项目
 
 在项目中运行 `npm run dev -- --port 0` 可自动选择空闲端口。也可以在任意目录直接使用远程开发服务和打包命令。插件自带的第三方依赖需要先在插件目录安装。
 
 ```sh
+npx --yes github:hhyufan/create-mokidown-plugin check ./my-plugin
 npx --yes github:hhyufan/create-mokidown-plugin dev ./my-plugin --port 3141
 npx --yes github:hhyufan/create-mokidown-plugin build ./my-plugin ./releases
 ```
+
+## SDK 界面校验
+
+从 2.2 起，开发、热更新和构建在转换源码前读取当前项目安装的 SDK 声明，无需更新模板或额外登记组件。错误包含路径、行列和未声明的名称。已有项目更新 SDK 后可在 scripts 添加 `"check:ui": "mokidown-plugin check"`。
+
+默认 `strictSdkUI` 为 `true`。自定义样式应优先限定到单个定义，在其上一行写 `// @mokidown-allow-custom-ui`。整个工程确需关闭检查时可在 manifest.json 顶层写 `"strictSdkUI": false`。安装包由编辑器复核，例外不改变权限和渲染范围。详见[清单与权限](https://www.miaogu.xyz/docs/plugins/manifest.html#sdk-ui)。
 
 ## 固定版本与免 Git 安装
 
 [GitHub Releases](https://github.com/hhyufan/create-mokidown-plugin/releases) 提供脚手架、SDK 和 `SHA256SUMS`。可以通过 npm 直接运行指定版本的压缩包，只需 Node.js 和 npm。
 
 ```sh
-npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.1.0/create-mokidown-plugin-2.1.0.tgz
+npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.2.0/create-mokidown-plugin-2.2.0.tgz
 ```
 
 生成项目通过 GitHub Release 获取对应版本的 `@mokidown/sdk`。该包提供 `mokidown-plugin dev` 与 `mokidown-plugin build`，开发时无需全局安装，也不依赖脚手架的临时缓存。当前使用 GitHub 分发，命令中请保留 GitHub 地址。
