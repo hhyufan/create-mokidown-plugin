@@ -1,3 +1,4 @@
+import cli from '../package.json' with { type: 'json' };
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -45,7 +46,12 @@ test(
   async (t) => {
     const folder = await temp(t);
     const npm = (cwd, ...args) => run(cwd, process.env.npm_execpath, ...args);
-    const tgz = (name) => join(root, 'dist', name + '-' + SDK_VERSION + '.tgz');
+    const tgz = (name) =>
+      join(
+        root,
+        'dist',
+        name + '-' + (name === 'mokidown-sdk' ? SDK_VERSION : cli.version) + '.tgz',
+      );
     await npm(
       folder,
       'exec',

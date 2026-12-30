@@ -5,9 +5,6 @@ const root = resolve(import.meta.dirname, '..');
 const host = resolve(process.env.MOKIDOWN_ROOT || resolve(root, '../../mokidown'));
 const read = (file) => readFile(resolve(host, file), 'utf8');
 const sdk = JSON.parse(await read('plugins/sdk/package.json'));
-const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-if (pkg.version !== sdk.version)
-  throw new Error('First set package.json version to ' + sdk.version);
 
 // Only publish the public SDK, the four examples, build tools and licence.
 const paths = [

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import pkg from '../package.json' with { type: 'json' };
 import { runCreate } from '../scripts/create-plugin.mjs';
 import { SDK_VERSION } from '../shared/plugin-api.mjs';
 
@@ -15,7 +16,7 @@ try {
   if (action === 'dev' || action === 'build') {
     await import('./tools.mjs');
   } else if (action === '--version' || action === '-v') {
-    console.log(SDK_VERSION);
+    console.log(pkg.version);
   } else {
     if (action === 'create') process.argv.splice(2, 1);
     await runCreate({ command, sdkSource });

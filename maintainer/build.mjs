@@ -11,7 +11,7 @@ const output = join(root, 'dist');
 const metadata = async (name) => JSON.parse(await readFile(join(root, name), 'utf8'));
 const cli = await metadata('package.json');
 const sdk = await metadata('plugins/sdk/package.json');
-if ([cli.version, sdk.version, runtimeVersion].some((v) => v !== SDK_VERSION))
+if ([sdk.version, runtimeVersion].some((v) => v !== SDK_VERSION))
   throw new Error('SDK version mismatch');
 if (!process.env.npm_execpath) throw new Error('Run npm run build');
 await mkdir(output, { recursive: true });
@@ -31,7 +31,7 @@ async function pack(cwd, expected) {
       { cwd, encoding: 'utf8' },
     ),
   );
-  if (pkg.name !== expected || pkg.version !== SDK_VERSION)
+  if (pkg.name !== expected.name || pkg.version !== expected.version)
     throw new Error('Invalid package ' + pkg.name);
   const bytes = await readFile(join(output, pkg.filename));
   console.log(pkg.filename, pkg.entryCount + ' files', bytes.length + ' bytes');
@@ -74,7 +74,7 @@ try {
     dependencies: cli.dependencies,
   };
   await writeFile(join(stage, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
-  const sums = [await pack(stage, sdk.name), await pack(root, cli.name)];
+  const sums = [await pack(stage, sdk), await pack(root, cli)];
   await writeFile(join(output, 'SHA256SUMS'), sums.join('\n') + '\n');
 } finally {
   await rm(stage, { recursive: true, force: true });
