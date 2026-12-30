@@ -1,4 +1,4 @@
-import { mkdir, writeFile, readFile, cp } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, readdir, cp } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve, relative, join, basename, dirname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -78,20 +78,25 @@ export async function createPluginProject(directory, id = 'example.reading', opt
   const ts = template.key === 'starter';
   await mkdir(dirname(project), { recursive: true });
   await mkdir(project);
-  await cp(source, project, {
-    recursive: true,
-    errorOnExist: true,
-    force: false,
-    filter: (path) =>
-      ![
-        'manifest.json',
-        'node_modules',
-        'releases',
-        'README.md',
-        'package.json',
-        'package-lock.json',
-      ].includes(basename(path)),
-  });
+  // 目录由 mkdir 独占创建，复制时只向其中写入新条目，避免新版 Node 拒绝已有目标目录。
+  const include = (path) =>
+    ![
+      'manifest.json',
+      'node_modules',
+      'releases',
+      'README.md',
+      'package.json',
+      'package-lock.json',
+    ].includes(basename(path));
+  for (const name of await readdir(source)) {
+    if (!include(name)) continue;
+    await cp(join(source, name), join(project, name), {
+      recursive: true,
+      errorOnExist: true,
+      force: false,
+      filter: include,
+    });
+  }
   await writeFile(join(project, 'manifest.json'), json({ ...manifest, id, name }));
   await writeFile(
     join(project, 'package.json'),
