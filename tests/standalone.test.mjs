@@ -33,6 +33,8 @@ test('every remote template is portable and supports direct builds', async (t) =
         '.tgz',
     );
     assert.equal(pkg.scripts.build, 'mokidown-plugin build');
+    assert.equal(pkg.scripts['check:ui'], 'mokidown-plugin check');
+    assert.equal((await readJSON(join(folder, name, 'manifest.json'))).strictSdkUI, true);
     const { stdout } = await run(folder, create, 'build', name);
     const path = stdout.split(/\r?\n/)[0];
     assert.equal((await verifyPluginPackage(await readFile(path, 'utf8'))).pkg.id, 'test.' + name);
@@ -71,6 +73,16 @@ test(
     pkg.devDependencies['@mokidown/sdk'] = 'file:' + tgz('mokidown-sdk').replaceAll('\\', '/');
     await writeFile(json, JSON.stringify(pkg));
     await npm(project, 'install', '--no-audit', '--no-fund');
+    const sample = join(project, 'src/summary.tsx');
+    const original = await readFile(sample, 'utf8');
+    await writeFile(sample, original.replace('<space>', '<space style={{ color: "red" }}>'));
+    for (const action of ['check:ui', 'dev', 'build']) {
+      await assert.rejects(npm(project, 'run', action), (error) => {
+        assert.match(error.stderr, /summary\.tsx:\d+:\d+: SDK_UI_UNDEFINED.*style/);
+        return true;
+      });
+    }
+    await writeFile(sample, original);
     await npm(project, 'run', 'check');
     await npm(project, 'run', 'build');
     const tools = join(project, 'node_modules/@mokidown/sdk/bin/tools.mjs');

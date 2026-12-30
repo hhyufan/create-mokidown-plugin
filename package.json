@@ -1,6 +1,6 @@
 {
   "name": "create-mokidown-plugin",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Scaffold, develop and package MokiDown plugins with TypeScript, TSX or JavaScript",
   "type": "module",
   "license": "GPL-3.0-only",
@@ -29,6 +29,8 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@babel/parser": "7.29.3",
+    "acorn": "8.16.0",
     "esbuild": "0.25.12"
   }
 }
