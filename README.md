@@ -1,0 +1,84 @@
+# MokiDown 插件工坊
+
+用 TypeScript、TSX、JavaScript 或 CSS 为 [MokiDown](https://github.com/hhyufan/mokidown) 编写插件。开发服务、热重载、SDK 类型和打包工具随项目安装。
+
+## 快速开始
+
+准备 Node.js 22.13+、npm 和 Git。任选下面一个命令打开交互式向导。
+
+```sh
+npx --yes github:hhyufan/create-mokidown-plugin
+```
+
+```sh
+npm create --yes github:hhyufan/mokidown-plugin
+```
+
+用 ↑ ↓ 选择模板，Enter 确认。选择模板时按 Esc 退出。向导会检查项目目录、插件标识和显示名称，已有目录不会被覆盖。
+
+也可以直接创建一个项目。
+
+```sh
+npx --yes github:hhyufan/create-mokidown-plugin my-plugin local.notes -t starter
+cd my-plugin
+npm install
+npm run check
+npm run dev
+```
+
+打开 MokiDown 的「设置 → 插件 → 插件开发」，连接终端里的本机地址。打开生成的 `example.mnote` 即可编辑、查看字符统计并点击按钮复制结果。修改 `src/summary.tsx` 后保存，即可查看自动重载结果。
+
+停止服务后执行 `npm run build`，从 `releases/plugins/` 取出 `.mokiplugin.json` 安装包。请将项目的 `package-lock.json` 加入版本控制，换一台电脑后用 `npm ci` 安装相同的依赖。
+
+## 选择模板
+
+| 参数 | 模板 | 功能 |
+| --- | --- | --- |
+| `-t starter` | TypeScript + TSX · 推荐 | 服务、命令、事件、状态栏、原生组件与类型检查 |
+| `-t command` | JavaScript | 查看活动文档的命令 |
+| `-t reading` | 阅读助手 | 选区编辑、设置和可撤销的样式 |
+| `-t style` | Markdown 主题 | 纯 CSS |
+
+`-n "名称"` 指定显示名称。省略插件标识时会按目录名生成。使用 `--help` 查看选项。只有 TypeScript 项目提供 `npm run check`。
+
+## 已有项目
+
+在项目中运行 `npm run dev -- --port 0` 可自动选择空闲端口。也可以在任意目录直接使用远程开发服务和打包命令。插件自带的第三方依赖需要先在插件目录安装。
+
+```sh
+npx --yes github:hhyufan/create-mokidown-plugin dev ./my-plugin --port 3141
+npx --yes github:hhyufan/create-mokidown-plugin build ./my-plugin ./releases
+```
+
+## 固定版本与免 Git 安装
+
+[GitHub Releases](https://github.com/hhyufan/create-mokidown-plugin/releases) 提供脚手架、SDK 和 `SHA256SUMS`。可以通过 npm 直接运行指定版本的压缩包，只需 Node.js 和 npm。
+
+```sh
+npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.0.0/create-mokidown-plugin-2.0.0.tgz
+```
+
+生成项目通过 GitHub Release 获取对应版本的 `@mokidown/sdk`。该包提供 `mokidown-plugin dev` 与 `mokidown-plugin build`，开发时无需全局安装，也不依赖脚手架的临时缓存。当前使用 GitHub 分发，命令中请保留 GitHub 地址。
+
+## SDK 2
+
+[查看 SDK 文档](plugins/sdk/README.md) · [TSX 示例](plugins/sdk/examples/summary.tsx) · [类型声明](plugins/sdk/index.d.ts)
+
+```ts
+import { plugin } from '@mokidown/sdk';
+import { stats } from './stats.js';
+import { status } from './status.js';
+import { summary } from './summary.js';
+
+export default plugin(stats, status, summary);
+```
+
+模块可按功能拆分，每个插件实例独立初始化服务。旧的 API 1 插件仍可使用 `definePlugin`。
+
+## 维护
+
+在本仓库运行 `npm ci`、`npm run build` 和 `npm test`。测试使用本地生成的压缩包，在临时目录验证创建、移动、类型检查、打包和开发服务。
+
+更新模板和 SDK 时，设置 `MOKIDOWN_ROOT` 指向编辑器源码目录，执行 `npm run sync:host`。通过 `npm run sync:host -- --check` 核对源码。版本发布时将 `dist` 下的两个 npm 包和校验文件附加到对应的 GitHub Release。
+
+[GPL-3.0-only](LICENSE)
