@@ -17,8 +17,6 @@ const paths = [
   'scripts/lib/plugin-ui-schema.mjs',
   'scripts/create-plugin.mjs',
   'plugins/_variants/express.ts',
-  'plugins/_variants/jimple.js',
-  'plugins/_variants/stats.js',
   'plugins/_variants/legacy.tsx',
   'scripts/plugin-dev.mjs',
   'scripts/package-plugin.mjs',

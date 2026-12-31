@@ -14,12 +14,12 @@ npx --yes github:hhyufan/create-mokidown-plugin
 npm create --yes github:hhyufan/mokidown-plugin
 ```
 
-先选开发语言，再用 ↑ ↓ 选择是否开启依赖注入，Enter 确认。选择模板时按 Esc 退出。向导会检查项目目录、插件标识和显示名称，已有目录不会被覆盖。
+用 ↑ ↓ 选择语言，Enter 确认。只有 TypeScript 会询问是否启用依赖注入。选择模板时按 Esc 退出。向导会检查项目目录、插件标识和显示名称，已有目录不会被覆盖。
 
 也可以直接创建一个项目。
 
 ```sh
-npx --yes github:hhyufan/create-mokidown-plugin my-plugin local.notes -l ts --no-di
+npx --yes github:hhyufan/create-mokidown-plugin my-plugin local.notes -l ts --di
 cd my-plugin
 npm install
 npm run check
@@ -30,39 +30,25 @@ npm run dev
 
 停止服务后执行 `npm run build`，从 `releases/plugins/` 取出 `.mokiplugin.json` 安装包。请将项目的 `package-lock.json` 加入版本控制，换一台电脑后用 `npm ci` 安装相同的依赖。
 
-## 选择模板
+## 选择语言和项目结构
 
-| 参数 | 模板 | 功能 |
+向导先让你选择语言。选 TypeScript 后会询问是否使用 DI 模板，默认选“是”。选 JavaScript 直接进入目录设置。两种语言的视图都交给 MokiDown 渲染。
+
+| 创建参数 | 入口 | 主要文件 |
 | --- | --- | --- |
-| `--di` | 依赖注入 | TypeScript 用 SDK 装饰器，JavaScript 用 Jimple |
-| `-t legacy` | 经典入口 | JS / TS 手动注册命令、事件和视图 |
-| `-t starter` | 组合函数 · JS / TS | 服务、命令、事件、状态栏、原生组件与类型检查 |
-| `-t command` | JavaScript | 查看活动文档的命令 |
-| `-t reading` | 阅读助手 | 选区编辑、设置和可撤销的样式 |
-| `-t style` | Markdown 主题 | 纯 CSS |
-
-`-n "名称"` 指定显示名称。省略插件标识时会按目录名生成。使用 `--help` 查看选项。所有模板都注册 `npm run check:ui`。`npm run check` 在 TypeScript 模板中还会检查类型。
-
-## 按语言开启依赖注入
-
-先选语言，再选择是否使用 DI。两种语言默认使用组合函数，视图由宿主渲染。传入 `--di` 后，脚手架根据语言配置依赖。
-
-| 参数 | 实现 | 入口与服务 |
-| --- | --- | --- |
-| `-l ts --di` | SDK 模块、装饰器和构造器注入 | `src/index.ts` 组装模块，控制器从 `src/services` 注入统计服务 |
-| `-l js --di` | Jimple 1.5.0 | `src/di/container.js` 每次激活装配一个容器，工厂从容器取出剪贴板 |
-| `-l ts --no-di` 或 `-l js --no-di` | SDK 组合函数 | `src/features` 处理命令与事件，`src/views` 绘制摘要 |
+| `-l ts --di`（默认） | `src/index.ts` 组装模块 | `services/stats.service.ts`、`controllers/summary.ts`、`views/summary.tsx` |
+| `-l js` | `src/index.js` 组合功能 | `services/stats.js`、`features/preview.jsx`、`views/summary.jsx` |
 
 ```sh
 npx --yes github:hhyufan/create-mokidown-plugin sync local.sync -l ts --di
-npx --yes github:hhyufan/create-mokidown-plugin notes local.notes -l js --di
+npx --yes github:hhyufan/create-mokidown-plugin notes local.notes -l js
 ```
 
-TypeScript 保留 `experimentalDecorators`，用 `@Inject(StatsService)` 指明运行时令牌。参见[增量同步](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/incremental-sync/src)。
+TypeScript 项目保留 `experimentalDecorators`，用 `@Inject(StatsService)` 指定运行时令牌。参见[增量同步](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/incremental-sync/src)。想用组合函数并保留类型检查时选“否”或传 `-l ts --no-di`。
 
-JavaScript 选择 `--di` 时，脚手架会将 Jimple 写入项目依赖。用 `container.set(key, factory)` 注册普通同步工厂，首次 `get(key)` 创建实例，后续访问复用它。将容器放在 SDK 的 `service()` 回调内，防止热更新后沿用旧客户端。
+[NovelAI V5](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/novelaiv5-prompt/src) 演示 JavaScript 组合方式。每次激活时，`service()` 建立分级缓存，`features/preview.jsx` 注册视图，`views/PromptView.jsx` 负责渲染。JavaScript 不提供 DI，误用 `-l js --di` 会在创建目录前报错。已有插件的依赖不会被修改。
 
-[NovelAI V5](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/novelaiv5-prompt/src) 演示 `-l js --no-di`。`service()` 在每次激活时创建独立的分级缓存。`features/preview.jsx` 处理文档操作，`views/PromptView.jsx` 负责渲染。
+用 `-n "名称"` 指定显示名称。已有项目可继续通过 `-t starter`、`-t legacy`、`-t command`、`-t reading` 和 `-t style` 创建对应示例。
 
 ## 已有项目
 
@@ -82,7 +68,7 @@ npx --yes github:hhyufan/create-mokidown-plugin build ./my-plugin ./releases
 
 ## 固定版本与免 Git 安装
 
-[GitHub Releases](https://github.com/hhyufan/create-mokidown-plugin/releases) 提供脚手架、SDK 和 `SHA256SUMS`。可以通过 npm 直接运行指定版本的压缩包，只需 Node.js 和 npm。
+[GitHub Releases](https://github.com/hhyufan/create-mokidown-plugin/releases) 提供脚手架、SDK 和 `SHA256SUMS`。下面的命令固定使用历史版本 2.5.1。使用当前向导请运行本页顶部的 GitHub 命令。
 
 ```sh
 npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.5.1/create-mokidown-plugin-2.5.1.tgz

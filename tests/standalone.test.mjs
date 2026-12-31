@@ -43,15 +43,18 @@ test('every remote template is portable and supports direct builds', async (t) =
     assert.equal((await verifyPluginPackage(await readFile(path, 'utf8'))).pkg.id, 'test.' + name);
   }
   await assert.rejects(run(folder, create, 'starter'), /already exists/);
-  await assert.rejects(run(folder, create, 'bad', '-l', 'js', '-t', 'nest'), /不支持所选语言/);
+  await assert.rejects(run(folder, create, 'bad', '-l', 'js', '-t', 'nest'), /JavaScript 不支持 DI/);
   await run(folder, create, 'js-notes', 'test.js-notes', '--language', 'javascript');
   const jsPkg = await readJSON(join(folder, 'js-notes', 'package.json'));
   assert.equal(jsPkg.devDependencies.typescript, undefined);
   assert.match(await readFile(join(folder, 'js-notes', 'src/index.js'), 'utf8'), /plugin\(/);
   assert.equal(jsPkg.dependencies?.jimple, undefined);
   await assert.rejects(run(folder, create, 'bad-di', '--di', '--no-di'), /不能同时使用/);
-  await assert.rejects(run(folder, create, 'bad-ts', '-l', 'ts', '-t', 'jimple'), /不支持所选语言/);
-  await run(folder, create, 'typed', '-l', 'ts', '--di');
+  await assert.rejects(run(folder, create, 'bad-ts', '-l', 'ts', '-t', 'jimple'), /JavaScript 不支持 DI/);
+  await assert.rejects(run(folder, create, 'bad-js', '-l', 'js', '--di'), /JavaScript 不支持 DI/);
+  await run(folder, create, 'typed', '-l', 'ts');
+  await run(folder, create, 'plain', '-l', 'ts', '--no-di');
+  assert.match(await readFile(join(folder, 'plain', 'src/index.ts'), 'utf8'), /plugin\(/);
   assert.equal((await readJSON(join(folder, 'typed', 'package.json'))).dependencies?.jimple, undefined);
   assert.match(await readFile(join(folder, 'typed', 'src/controllers/summary.ts'), 'utf8'), /@Inject\(/);
   await run(folder, create, 'build', 'js-notes');
@@ -88,10 +91,10 @@ test(
     pkg.devDependencies['@mokidown/sdk'] = 'file:' + tgz('mokidown-sdk').replaceAll('\\', '/');
     await writeFile(json, JSON.stringify(pkg));
     await npm(project, 'install', '--no-audit', '--no-fund');
-    await run(folder, create, 'injected', '-l', 'js', '--di');
-    const js = join(folder, 'injected');
+    await run(folder, create, 'composed', '-l', 'js');
+    const js = join(folder, 'composed');
     const jsPkg = await readJSON(join(js, 'package.json'));
-    assert.equal(jsPkg.dependencies.jimple, '1.5.0');
+    assert.equal(jsPkg.dependencies, undefined);
     assert.match(await readFile(join(js, 'src/views/summary.jsx'), 'utf8'), /<button id="copy"/);
     assert.equal(jsPkg.devDependencies.typescript, undefined);
     jsPkg.devDependencies['@mokidown/sdk'] = pkg.devDependencies['@mokidown/sdk'];
