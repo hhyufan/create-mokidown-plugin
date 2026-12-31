@@ -14,19 +14,19 @@ npx --yes github:hhyufan/create-mokidown-plugin
 npm create --yes github:hhyufan/mokidown-plugin
 ```
 
-先选开发语言，再用 ↑ ↓ 选择开发风格，Enter 确认。选择模板时按 Esc 退出。向导会检查项目目录、插件标识和显示名称，已有目录不会被覆盖。
+先选开发语言，再用 ↑ ↓ 选择是否开启依赖注入，Enter 确认。选择模板时按 Esc 退出。向导会检查项目目录、插件标识和显示名称，已有目录不会被覆盖。
 
 也可以直接创建一个项目。
 
 ```sh
-npx --yes github:hhyufan/create-mokidown-plugin my-plugin local.notes -l ts -t express
+npx --yes github:hhyufan/create-mokidown-plugin my-plugin local.notes -l ts --no-di
 cd my-plugin
 npm install
 npm run check
 npm run dev
 ```
 
-打开 MokiDown 的「设置 → 插件 → 插件开发」，连接终端里的本机地址。打开生成的 `example.mnote` 即可编辑、查看字符统计并点击按钮复制结果。修改 `src/summary.tsx` 后保存，即可查看自动重载结果。
+打开 MokiDown 的「设置 → 插件 → 插件开发」，连接终端里的本机地址。打开生成的 `example.mnote` 即可编辑、查看字符统计并点击按钮复制结果。修改 `src/views/summary.tsx` 后保存，即可查看自动重载结果。
 
 停止服务后执行 `npm run build`，从 `releases/plugins/` 取出 `.mokiplugin.json` 安装包。请将项目的 `package-lock.json` 加入版本控制，换一台电脑后用 `npm ci` 安装相同的依赖。
 
@@ -34,8 +34,7 @@ npm run dev
 
 | 参数 | 模板 | 功能 |
 | --- | --- | --- |
-| `-t express` | Express · 默认推荐 | JS / TS 中间件、命令和事件路由、JSX / TSX 视图 |
-| `-t nest` | Nest + DI · 仅 TypeScript | 模块、控制器、服务注入、命令、状态栏与 TSX 预览 |
+| `--di` | 依赖注入 | TypeScript 用 SDK 装饰器，JavaScript 用 Jimple |
 | `-t legacy` | 经典入口 | JS / TS 手动注册命令、事件和视图 |
 | `-t starter` | 组合函数 · JS / TS | 服务、命令、事件、状态栏、原生组件与类型检查 |
 | `-t command` | JavaScript | 查看活动文档的命令 |
@@ -44,23 +43,24 @@ npm run dev
 
 `-n "名称"` 指定显示名称。省略插件标识时会按目录名生成。使用 `--help` 查看选项。所有模板都注册 `npm run check:ui`。`npm run check` 在 TypeScript 模板中还会检查类型。
 
-## 语言与服务风格
+## 按语言开启依赖注入
 
-`-l ts` 或 `-l js` 选择语言，`--style` 等价于 `-t`。默认使用 TypeScript + Express。JavaScript 默认使用 Express，向导隐藏 Nest。视图使用 React 风格的函数组件，JSX 通过 SDK 交给宿主绘制。服务风格运行在插件沙箱内，无需启动 HTTP 服务器。
+先选语言，再选择是否使用 DI。两种语言默认使用组合函数，视图由宿主渲染。传入 `--di` 后，脚手架根据语言配置依赖。
+
+| 参数 | 实现 | 入口与服务 |
+| --- | --- | --- |
+| `-l ts --di` | SDK 模块、装饰器和构造器注入 | `src/index.ts` 组装模块，控制器从 `src/services` 注入统计服务 |
+| `-l js --di` | Jimple 1.5.0 | `src/di/container.js` 每次激活装配一个容器，工厂从容器取出剪贴板 |
+| `-l ts --no-di` 或 `-l js --no-di` | SDK 组合函数 | `src/features` 处理命令与事件，`src/views` 绘制摘要 |
 
 ```sh
-npx --yes github:hhyufan/create-mokidown-plugin sync local.sync -l js -t express
-npx --yes github:hhyufan/create-mokidown-plugin notes local.notes -l ts -t nest
-npx --yes github:hhyufan/create-mokidown-plugin classic local.classic -l js -t legacy
+npx --yes github:hhyufan/create-mokidown-plugin sync local.sync -l ts --di
+npx --yes github:hhyufan/create-mokidown-plugin notes local.notes -l js --di
 ```
 
-Express 项目从 `src/index.js` 或 `src/index.ts` 进入。使用 `app.mount` 挂载服务和视图，`app.use` 为后续命令和事件添加中间件。示例见[增量同步](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/incremental-sync/src)。
+TypeScript 保留 `experimentalDecorators`，用 `@Inject(StatsService)` 指明运行时令牌。参见[增量同步](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/incremental-sync/src)。
 
-## 模块与依赖注入
-
-从 `src/index.ts` 的 `nestPlugin(AppModule)` 进入。统计服务由 `src/stats.service.ts` 中的 `StatsModule` 导出。控制器构造器用 `@Inject(StatsService)` 获取实例，用 `@Inject(PLUGIN_API)` 获取宿主客户端。在 `src/summary.tsx` 中修改 `@Command` 命令、`@On` 事件或 `features()` 返回的 TSX 视图。
-
-保留 `tsconfig.json` 的 `experimentalDecorators`。运行时使用 SDK 自带的容器，只需安装脚手架生成的依赖。详见 [SDK 示例](./plugins/sdk/README.md)。
+JavaScript 在项目中安装 Jimple。用 `container.set(key, factory)` 注册普通同步工厂，首次 `get(key)` 创建实例，后续访问复用它。将容器放在 SDK 的 `service()` 回调内，防止热更新后沿用旧客户端。参见[NovelAI V5](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/novelaiv5-prompt/src)。
 
 ## 已有项目
 
@@ -83,7 +83,7 @@ npx --yes github:hhyufan/create-mokidown-plugin build ./my-plugin ./releases
 [GitHub Releases](https://github.com/hhyufan/create-mokidown-plugin/releases) 提供脚手架、SDK 和 `SHA256SUMS`。可以通过 npm 直接运行指定版本的压缩包，只需 Node.js 和 npm。
 
 ```sh
-npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.4.0/create-mokidown-plugin-2.4.0.tgz
+npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.5.0/create-mokidown-plugin-2.5.0.tgz
 ```
 
 生成项目通过 GitHub Release 获取对应版本的 `@mokidown/sdk`。该包提供 `mokidown-plugin dev` 与 `mokidown-plugin build`，开发时无需全局安装，也不依赖脚手架的临时缓存。当前使用 GitHub 分发，命令中请保留 GitHub 地址。
