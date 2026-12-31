@@ -1,6 +1,6 @@
 {
   "name": "create-mokidown-plugin",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Scaffold, develop and package MokiDown plugins with TypeScript, TSX or JavaScript",
   "type": "module",
   "license": "GPL-3.0-only",

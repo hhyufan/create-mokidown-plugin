@@ -44,7 +44,13 @@ test('every remote template is portable and supports direct builds', async (t) =
   await run(folder, create, 'js-notes', 'test.js-notes', '--language', 'javascript');
   const jsPkg = await readJSON(join(folder, 'js-notes', 'package.json'));
   assert.equal(jsPkg.devDependencies.typescript, undefined);
-  assert.match(await readFile(join(folder, 'js-notes', 'src/index.js'), 'utf8'), /expressPlugin\(/);
+  assert.match(await readFile(join(folder, 'js-notes', 'src/index.js'), 'utf8'), /plugin\(/);
+  assert.equal(jsPkg.dependencies?.jimple, undefined);
+  await assert.rejects(run(folder, create, 'bad-di', '--di', '--no-di'), /不能同时使用/);
+  await assert.rejects(run(folder, create, 'bad-ts', '-l', 'ts', '-t', 'jimple'), /不支持所选语言/);
+  await run(folder, create, 'typed', '-l', 'ts', '--di');
+  assert.equal((await readJSON(join(folder, 'typed', 'package.json'))).dependencies?.jimple, undefined);
+  assert.match(await readFile(join(folder, 'typed', 'src/controllers/summary.tsx'), 'utf8'), /@Inject\(/);
   await run(folder, create, 'build', 'js-notes');
 });
 
@@ -79,7 +85,17 @@ test(
     pkg.devDependencies['@mokidown/sdk'] = 'file:' + tgz('mokidown-sdk').replaceAll('\\', '/');
     await writeFile(json, JSON.stringify(pkg));
     await npm(project, 'install', '--no-audit', '--no-fund');
-    const sample = join(project, 'src/summary.tsx');
+    await run(folder, create, 'injected', '-l', 'js', '--di');
+    const js = join(folder, 'injected');
+    const jsPkg = await readJSON(join(js, 'package.json'));
+    assert.equal(jsPkg.dependencies.jimple, '1.5.0');
+    assert.equal(jsPkg.devDependencies.typescript, undefined);
+    jsPkg.devDependencies['@mokidown/sdk'] = pkg.devDependencies['@mokidown/sdk'];
+    await writeFile(join(js,'package.json'), JSON.stringify(jsPkg));
+    await npm(js, 'install', '--no-audit', '--no-fund');
+    await npm(js, 'run', 'check');
+    await npm(js, 'run', 'build');
+    const sample = join(project, 'src/views/summary.tsx');
     const original = await readFile(sample, 'utf8');
     // 间接展开属性可以通过 TypeScript，必须由随发行包安装的校验器独立拒绝。
     const spread =
