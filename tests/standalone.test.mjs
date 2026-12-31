@@ -35,6 +35,9 @@ test('every remote template is portable and supports direct builds', async (t) =
     assert.equal(pkg.scripts.build, 'mokidown-plugin build');
     assert.equal(pkg.scripts['check:ui'], 'mokidown-plugin check');
     assert.equal((await readJSON(join(folder, name, 'manifest.json'))).strictSdkUI, true);
+    if (['express', 'legacy', 'nest', 'starter'].includes(name)) {
+      assert.match(await readFile(join(folder, name, 'src/views/summary.tsx'), 'utf8'), /<button id="copy"/);
+    }
     const { stdout } = await run(folder, create, 'build', name);
     const path = stdout.split(/\r?\n/)[0];
     assert.equal((await verifyPluginPackage(await readFile(path, 'utf8'))).pkg.id, 'test.' + name);
@@ -50,7 +53,7 @@ test('every remote template is portable and supports direct builds', async (t) =
   await assert.rejects(run(folder, create, 'bad-ts', '-l', 'ts', '-t', 'jimple'), /不支持所选语言/);
   await run(folder, create, 'typed', '-l', 'ts', '--di');
   assert.equal((await readJSON(join(folder, 'typed', 'package.json'))).dependencies?.jimple, undefined);
-  assert.match(await readFile(join(folder, 'typed', 'src/controllers/summary.tsx'), 'utf8'), /@Inject\(/);
+  assert.match(await readFile(join(folder, 'typed', 'src/controllers/summary.ts'), 'utf8'), /@Inject\(/);
   await run(folder, create, 'build', 'js-notes');
 });
 
@@ -89,6 +92,7 @@ test(
     const js = join(folder, 'injected');
     const jsPkg = await readJSON(join(js, 'package.json'));
     assert.equal(jsPkg.dependencies.jimple, '1.5.0');
+    assert.match(await readFile(join(js, 'src/views/summary.jsx'), 'utf8'), /<button id="copy"/);
     assert.equal(jsPkg.devDependencies.typescript, undefined);
     jsPkg.devDependencies['@mokidown/sdk'] = pkg.devDependencies['@mokidown/sdk'];
     await writeFile(join(js,'package.json'), JSON.stringify(jsPkg));

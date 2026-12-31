@@ -31,7 +31,8 @@ const paths = [
     'example.mnote',
     'src/index.ts',
     'src/services/stats.service.ts',
-    'src/controllers/summary.tsx',
+    'src/controllers/summary.ts',
+    'src/views/summary.tsx',
   ].map((file) => 'plugins/_nest/' + file),
   ...[
     'manifest.json',
@@ -39,6 +40,7 @@ const paths = [
     'example.mnote',
     'src/index.ts',
     'src/features/status.ts',
+    'src/features/preview.tsx',
     'src/services/stats.ts',
     'src/views/summary.tsx',
   ].map((file) => 'plugins/_template/' + file),
