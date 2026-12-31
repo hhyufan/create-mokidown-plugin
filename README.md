@@ -19,7 +19,7 @@ npm create --yes github:hhyufan/mokidown-plugin
 也可以直接创建一个项目。
 
 ```sh
-npx --yes github:hhyufan/create-mokidown-plugin my-plugin local.notes -t starter
+npx --yes github:hhyufan/create-mokidown-plugin my-plugin local.notes -t nest
 cd my-plugin
 npm install
 npm run check
@@ -34,12 +34,19 @@ npm run dev
 
 | 参数 | 模板 | 功能 |
 | --- | --- | --- |
-| `-t starter` | TypeScript + TSX · 推荐 | 服务、命令、事件、状态栏、原生组件与类型检查 |
+| `-t nest` | Nest + DI · 默认推荐 | 模块、控制器、服务注入、命令、状态栏与 TSX 预览 |
+| `-t starter` | TypeScript + TSX | 服务、命令、事件、状态栏、原生组件与类型检查 |
 | `-t command` | JavaScript | 查看活动文档的命令 |
 | `-t reading` | 阅读助手 | 选区编辑、设置和可撤销的样式 |
 | `-t style` | Markdown 主题 | 纯 CSS |
 
 `-n "名称"` 指定显示名称。省略插件标识时会按目录名生成。使用 `--help` 查看选项。所有模板都注册 `npm run check:ui`。`npm run check` 在 TypeScript 模板中还会检查类型。
+
+## 模块与依赖注入
+
+从 `src/index.ts` 的 `nestPlugin(AppModule)` 进入。统计服务由 `src/stats.service.ts` 中的 `StatsModule` 导出。控制器构造器用 `@Inject(StatsService)` 获取实例，用 `@Inject(PLUGIN_API)` 获取宿主客户端。在 `src/summary.tsx` 中修改 `@Command` 命令、`@On` 事件或 `features()` 返回的 TSX 视图。
+
+保留 `tsconfig.json` 的 `experimentalDecorators`。运行时使用 SDK 自带的容器，只需安装脚手架生成的依赖。详见 [SDK 示例](./plugins/sdk/README.md)。
 
 ## 已有项目
 
@@ -62,7 +69,7 @@ npx --yes github:hhyufan/create-mokidown-plugin build ./my-plugin ./releases
 [GitHub Releases](https://github.com/hhyufan/create-mokidown-plugin/releases) 提供脚手架、SDK 和 `SHA256SUMS`。可以通过 npm 直接运行指定版本的压缩包，只需 Node.js 和 npm。
 
 ```sh
-npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.2.0/create-mokidown-plugin-2.2.0.tgz
+npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.3.0/create-mokidown-plugin-2.3.0.tgz
 ```
 
 生成项目通过 GitHub Release 获取对应版本的 `@mokidown/sdk`。该包提供 `mokidown-plugin dev` 与 `mokidown-plugin build`，开发时无需全局安装，也不依赖脚手架的临时缓存。当前使用 GitHub 分发，命令中请保留 GitHub 地址。

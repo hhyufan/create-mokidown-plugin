@@ -6,7 +6,7 @@ const host = resolve(process.env.MOKIDOWN_ROOT || resolve(root, '../../mokidown'
 const read = (file) => readFile(resolve(host, file), 'utf8');
 const sdk = JSON.parse(await read('plugins/sdk/package.json'));
 
-// Only publish the public SDK, the four examples, build tools and licence.
+// Only publish the public SDK, the example templates, build tools and licence.
 const paths = [
   'LICENSE',
   'shared/plugin-api.mjs',
@@ -21,6 +21,14 @@ const paths = [
   'scripts/lib/plugin-wizard.mjs',
   'scripts/lib/package-plugin.mjs',
   ...['package.json', 'README.md', ...sdk.files].map((file) => 'plugins/sdk/' + file),
+  ...[
+    'manifest.json',
+    'tsconfig.json',
+    'example.mnote',
+    'src/index.ts',
+    'src/stats.service.ts',
+    'src/summary.tsx',
+  ].map((file) => 'plugins/_nest/' + file),
   ...[
     'manifest.json',
     'tsconfig.json',
