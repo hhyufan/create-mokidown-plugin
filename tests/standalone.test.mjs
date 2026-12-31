@@ -75,12 +75,22 @@ test(
     await npm(project, 'install', '--no-audit', '--no-fund');
     const sample = join(project, 'src/summary.tsx');
     const original = await readFile(sample, 'utf8');
-    await writeFile(sample, original.replace('<space>', '<space style={{ color: "red" }}>'));
-    for (const action of ['check:ui', 'dev', 'build']) {
-      await assert.rejects(npm(project, 'run', action), (error) => {
-        assert.match(error.stderr, /summary\.tsx:\d+:\d+: SDK_UI_UNDEFINED.*style/);
-        return true;
-      });
+    // 间接展开属性可以通过 TypeScript，必须由随发行包安装的校验器独立拒绝。
+    const spread =
+      "const props = {label: '保存', style: {color:'red'}};\n" +
+      original.replace('<space>', '<space><button {...props} />');
+    for (const source of [
+      spread,
+      original.replace('<space>', '<space style={{ color: "red" }}>'),
+    ]) {
+      await writeFile(sample, source);
+      for (const action of ['check:ui', 'dev', 'build']) {
+        await assert.rejects(npm(project, 'run', action), (error) => {
+          assert.equal(error.code, 1);
+          assert.match(error.stderr, /summary\.tsx:\d+:\d+: SDK_UI_UNDEFINED.*style/);
+          return true;
+        });
+      }
     }
     await writeFile(sample, original);
     await npm(project, 'run', 'check');
