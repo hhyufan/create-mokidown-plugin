@@ -21,7 +21,7 @@ const temp = async (t) => {
 const readJSON = async (path) => JSON.parse(await readFile(path, 'utf8'));
 test('every remote template is portable and supports direct builds', async (t) => {
   const folder = await temp(t);
-  for (const name of ['nest', 'starter', 'command', 'reading', 'style']) {
+  for (const name of ['express', 'legacy', 'nest', 'starter', 'command', 'reading', 'style']) {
     await run(folder, create, name, 'test.' + name, '-t', name);
     const pkg = await readJSON(join(folder, name, 'package.json'));
     assert.equal(
@@ -40,6 +40,12 @@ test('every remote template is portable and supports direct builds', async (t) =
     assert.equal((await verifyPluginPackage(await readFile(path, 'utf8'))).pkg.id, 'test.' + name);
   }
   await assert.rejects(run(folder, create, 'starter'), /already exists/);
+  await assert.rejects(run(folder, create, 'bad', '-l', 'js', '-t', 'nest'), /不支持所选语言/);
+  await run(folder, create, 'js-notes', 'test.js-notes', '--language', 'javascript');
+  const jsPkg = await readJSON(join(folder, 'js-notes', 'package.json'));
+  assert.equal(jsPkg.devDependencies.typescript, undefined);
+  assert.match(await readFile(join(folder, 'js-notes', 'src/index.js'), 'utf8'), /expressPlugin\(/);
+  await run(folder, create, 'build', 'js-notes');
 });
 
 test(
