@@ -21,7 +21,7 @@ const temp = async (t) => {
 const readJSON = async (path) => JSON.parse(await readFile(path, 'utf8'));
 test('every remote template is portable and supports direct builds', async (t) => {
   const folder = await temp(t);
-  for (const name of ['starter', 'command', 'reading', 'style']) {
+  for (const name of ['nest', 'starter', 'command', 'reading', 'style']) {
     await run(folder, create, name, 'test.' + name, '-t', name);
     const pkg = await readJSON(join(folder, name, 'package.json'));
     assert.equal(
