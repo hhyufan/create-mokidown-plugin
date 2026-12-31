@@ -12,6 +12,7 @@ const paths = [
   'shared/plugin-api.mjs',
   'shared/plugin-package.mjs',
   'shared/plugin-ui-policy.mjs',
+  'shared/plugin-ui-values.mjs',
   'scripts/lib/plugin-ui-check.mjs',
   'scripts/lib/plugin-ui-schema.mjs',
   'scripts/create-plugin.mjs',
