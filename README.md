@@ -26,7 +26,7 @@ npm run check
 npm run dev
 ```
 
-打开 MokiDown 的「设置 → 插件 → 插件开发」，连接终端里的本机地址。打开生成的 `example.mnote` 即可编辑、查看字符统计并点击按钮复制结果。修改 `src/views/summary.tsx` 后保存，即可查看自动重载结果。
+打开 MokiDown 的「设置 → 插件 → 插件开发」，连接终端里的本机地址。打开生成的 `example.mnote` 即可编辑、查看字符统计并点击按钮复制结果。带预览的模板均保留独立视图组件。TypeScript 修改 `src/views/summary.tsx`，JavaScript 修改 `src/views/summary.jsx`，保存后即可查看自动重载结果。
 
 停止服务后执行 `npm run build`，从 `releases/plugins/` 取出 `.mokiplugin.json` 安装包。请将项目的 `package-lock.json` 加入版本控制，换一台电脑后用 `npm ci` 安装相同的依赖。
 
@@ -60,7 +60,9 @@ npx --yes github:hhyufan/create-mokidown-plugin notes local.notes -l js --di
 
 TypeScript 保留 `experimentalDecorators`，用 `@Inject(StatsService)` 指明运行时令牌。参见[增量同步](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/incremental-sync/src)。
 
-JavaScript 在项目中安装 Jimple。用 `container.set(key, factory)` 注册普通同步工厂，首次 `get(key)` 创建实例，后续访问复用它。将容器放在 SDK 的 `service()` 回调内，防止热更新后沿用旧客户端。参见[NovelAI V5](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/novelaiv5-prompt/src)。
+JavaScript 选择 `--di` 时，脚手架会将 Jimple 写入项目依赖。用 `container.set(key, factory)` 注册普通同步工厂，首次 `get(key)` 创建实例，后续访问复用它。将容器放在 SDK 的 `service()` 回调内，防止热更新后沿用旧客户端。
+
+[NovelAI V5](https://github.com/hhyufan/mokidown-plugins/tree/main/plugins/novelaiv5-prompt/src) 演示 `-l js --no-di`。`service()` 在每次激活时创建独立的分级缓存。`features/preview.jsx` 处理文档操作，`views/PromptView.jsx` 负责渲染。
 
 ## 已有项目
 
@@ -83,7 +85,7 @@ npx --yes github:hhyufan/create-mokidown-plugin build ./my-plugin ./releases
 [GitHub Releases](https://github.com/hhyufan/create-mokidown-plugin/releases) 提供脚手架、SDK 和 `SHA256SUMS`。可以通过 npm 直接运行指定版本的压缩包，只需 Node.js 和 npm。
 
 ```sh
-npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.5.0/create-mokidown-plugin-2.5.0.tgz
+npx --yes https://github.com/hhyufan/create-mokidown-plugin/releases/download/v2.5.1/create-mokidown-plugin-2.5.1.tgz
 ```
 
 生成项目通过 GitHub Release 获取对应版本的 `@mokidown/sdk`。该包提供 `mokidown-plugin dev` 与 `mokidown-plugin build`，开发时无需全局安装，也不依赖脚手架的临时缓存。当前使用 GitHub 分发，命令中请保留 GitHub 地址。
